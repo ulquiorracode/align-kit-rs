@@ -1,0 +1,27 @@
+[package]
+name = "align-kit"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+authors = ["ulquiorracode <ulquiorra.code@gmail.com>"]
+license = "MIT"
+repository = "https://github.com/ulquiorracode/align-kit-rs"
+homepage = "https://github.com/ulquiorracode/align-kit-rs"
+description = "Minimal no_std aligned memory primitives: AlignedSlice, AlignedBuf, AlignedVec, CachePadded, and AlignedStack"
+readme = "README.md"
+keywords = ["aligned", "cache-line", "simd", "no-std", "zerocopy"]
+categories = ["memory-management", "no-std", "data-structures"]
+
+[features]
+default = ["std", "alloc", "zerocopy"]
+std = ["alloc"]
+alloc = []
+zerocopy = ["dep:zerocopy"]
+
+[dependencies]
+zerocopy = { version = "0.8", default-features = false, features = ["derive"], optional = true }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
