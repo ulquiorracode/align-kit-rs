@@ -192,6 +192,32 @@ impl<const ALIGN: usize> AlignedBuf<ALIGN> {
         }
         self.len += data.len();
     }
+
+    /// Appends `n` zero bytes.
+    pub fn push_zeroes(&mut self, n: usize) {
+        if n == 0 {
+            return;
+        }
+        self.reserve(n);
+        // SAFETY: `reserve` guarantees capacity for `n` bytes starting at `self.len`.
+        unsafe {
+            ptr::write_bytes(self.ptr.as_ptr().add(self.len), 0, n);
+        }
+        self.len += n;
+    }
+
+    /// Zero-pads the buffer length up to the next multiple of `align` (must be a power of two).
+    #[inline]
+    pub fn align_to(&mut self, align: usize) {
+        assert!(
+            align > 0 && align.is_power_of_two(),
+            "align must be a non-zero power of two"
+        );
+        let rem = self.len & (align - 1);
+        if rem != 0 {
+            self.push_zeroes(align - rem);
+        }
+    }
 }
 
 #[cfg(feature = "std")]

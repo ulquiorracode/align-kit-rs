@@ -88,6 +88,24 @@ impl<'a, const ALIGN: usize> AlignedSlice<'a, ALIGN> {
         self.0
     }
 
+    /// Extracts an aligned subslice at `[offset..offset + len]`, validating `offset % ALIGN == 0`
+    /// and bounds once.
+    #[inline]
+    pub fn subslice_aligned(&self, offset: usize, len: usize) -> Result<Self, MisalignedError> {
+        let end = offset.checked_add(len).ok_or(MisalignedError {
+            ptr: self.0.as_ptr() as usize,
+            required: ALIGN,
+        })?;
+        if end > self.0.len() || (offset & (ALIGN - 1)) != 0 {
+            return Err(MisalignedError {
+                ptr: (self.0.as_ptr() as usize).wrapping_add(offset),
+                required: ALIGN,
+            });
+        }
+        // SAFETY: `self.0` base is aligned to `ALIGN`, and `offset % ALIGN == 0`.
+        Ok(unsafe { Self::from_slice_unchecked(&self.0[offset..end]) })
+    }
+
     /// Zero-copy casts the aligned slice to `&T` when `align_of::<T>() <= ALIGN`.
     #[cfg(feature = "zerocopy")]
     #[inline]

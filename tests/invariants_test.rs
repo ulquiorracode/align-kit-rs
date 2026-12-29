@@ -34,10 +34,19 @@ fn test_aligned_buf_growth_and_aliases() {
     assert_eq!((b.as_ptr() as usize) % 64, 0);
 
     b.extend_from_slice(b"hello");
+    b.align_to(64);
+    assert_eq!(b.len(), 64);
+    assert!(b[5..64].iter().all(|&x| x == 0));
     b.extend_from_slice(&[0x42u8; 1024]);
-    assert_eq!(b.len(), 1029);
+    assert_eq!(b.len(), 1088);
     assert_eq!((b.as_ptr() as usize) % 64, 0);
-    assert_eq!(b.as_aligned_slice().len(), 1029);
+    let aligned = b.as_aligned_slice();
+    assert_eq!(aligned.len(), 1088);
+    let sub = aligned.subslice_aligned(64, 16).expect("aligned subslice");
+    assert_eq!(sub.as_slice(), &[0x42u8; 16]);
+    assert!(aligned.subslice_aligned(1, 16).is_err());
+    b.push_zeroes(4);
+    assert_eq!(b.len(), 1092);
 
     let d = DmaBuf::zeroed(512);
     assert_eq!((d.as_ptr() as usize) % 256, 0);
