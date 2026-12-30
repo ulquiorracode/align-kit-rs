@@ -1,0 +1,26 @@
+name: "Feature Request"
+description: "Propose a new aligned memory primitive or API enhancement"
+title: "feat(<scope>): "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Motivation
+      description: What real-world memory layout, SIMD, or alignment problem does this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed API
+      description: Minimal API signature and usage example.
+    validations:
+      required: true
+  - type: textarea
+    id: constraints
+    attributes:
+      label: no_std & Dependency Impact
+      description: Does this require `alloc` or `std`? Any impact on zero-dependency core?
+    validations:
+      required: false

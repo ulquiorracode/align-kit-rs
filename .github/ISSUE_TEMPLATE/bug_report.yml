@@ -1,0 +1,29 @@
+name: "Bug Report"
+description: "Report a soundness issue, bug, or alignment invariant violation"
+title: "fix(<scope>): "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Please ensure you have tested against the latest commit on the `dev` branch."
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Clear and concise description of the bug or soundness issue.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal Reproduction
+      description: Minimal code snippet or `cargo miri test` reproduction.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Rust version (`rustc --version`), target architecture, enabled features.
+    validations:
+      required: true
